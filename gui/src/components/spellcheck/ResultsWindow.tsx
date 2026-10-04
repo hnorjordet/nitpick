@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { buildHtmlReport } from "./htmlReport";
 import { invoke } from "@tauri-apps/api/core";
 import { save as saveDialog } from "@tauri-apps/plugin-dialog";
 import { FlaggedWord } from "./TriageWindow";
@@ -33,37 +34,6 @@ const VIOLATION_LABELS: Record<string, string> = {
   uppercase_mismatch: "UPPERCASE mismatch",
   camelcase_mismatch: "CamelCase mismatch",
 };
-
-// Badge class by violation category
-const _QA_BADGE_CLASSES: Record<string, string> = {
-  // Terminology
-  dnt_translated: "badge-error",
-  missing_required: "badge-warn",
-  forbidden_found: "badge-error",
-  rule_violation: "badge-warn",
-  // Number/placeholder/symbol
-  number_mismatch: "badge-orange",
-  placeholder_mismatch: "badge-orange",
-  unpaired_symbol: "badge-orange",
-  // QA: translation completeness
-  untranslated: "badge-warn",
-  source_equals_target: "badge-warn",
-  inconsistent_source: "badge-warn",
-  inconsistent_target: "badge-warn",
-  // QA: formatting
-  tag_mismatch: "badge-error",
-  double_blanks: "badge-info",
-  repeated_words: "badge-info",
-  // QA: content matching
-  url_email_mismatch: "badge-info",
-  alphanumeric_mismatch: "badge-info",
-  uppercase_mismatch: "badge-info",
-  camelcase_mismatch: "badge-info",
-};
-
-function getViolationBadgeClass(violationType: string): string {
-  return _QA_BADGE_CLASSES[violationType] ?? "badge-warn";
-}
 
 /**
  * Highlights `word` in `text` using <mark> (semantically correct, WCAG 1.3.1).
@@ -311,109 +281,6 @@ export default function ResultsWindow({ realErrors, filePath, settings, onBack, 
     return lines.join("\n");
   }
 
-  function buildHtmlReport(): string {
-    const fileName = filePath.split("/").pop() ?? filePath;
-    const date = new Date().toLocaleString();
-    const spellCount = realErrors.length;
-    const violCount = violations?.length ?? 0;
-    const hasErrors = spellCount > 0 || violCount > 0;
-
-    const esc = (s: string) =>
-      String(s)
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
-
-    const spellRows = realErrors
-      .map(
-        (fw) =>
-          `<tr><td>${esc(fw.word)}</td><td>${fw.count}</td><td>${esc(fw.segment_ids.join(", "))}</td></tr>`
-      )
-      .join("\n");
-
-    const violRows = (violations ?? [])
-      .map((v) => {
-        const typeLabel = VIOLATION_LABELS[v.violation_type] ?? v.violation_type;
-        const badgeClass = getViolationBadgeClass(v.violation_type);
-        return `<tr>
-          <td>#${esc(v.segment_id)}</td>
-          <td>${esc(v.file_name)}</td>
-          <td><span class="badge ${badgeClass}">${esc(typeLabel)}</span></td>
-          <td>${esc(v.source_term)}${v.target_term ? ` → ${esc(v.target_term)}` : ""}</td>
-          <td>${esc(v.description)}</td>
-          <td class="seg-text">${esc(v.source_text)}</td>
-          <td class="seg-text">${esc(v.target_text)}</td>
-        </tr>`;
-      })
-      .join("\n");
-
-    const spellSection =
-      spellCount > 0
-        ? `<h2><span class="badge badge-red">Spelling errors (${spellCount})</span></h2>
-<table>
-  <thead><tr><th>Word</th><th>Count</th><th>Segment IDs</th></tr></thead>
-  <tbody>${spellRows}</tbody>
-</table>`
-        : "";
-
-    const violSection =
-      violCount > 0
-        ? `<h2><span class="badge badge-yellow">Other violations (${violCount})</span></h2>
-<table>
-  <thead><tr><th>Seg #</th><th>File</th><th>Type</th><th>Term</th><th>Description</th><th>Source</th><th>Target</th></tr></thead>
-  <tbody>${violRows}</tbody>
-</table>`
-        : "";
-
-    const noIssues = !hasErrors
-      ? `<p class="pass">✓ No issues found — QA check passed.</p>`
-      : "";
-
-    return `<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<title>QA Report — ${esc(fileName)}</title>
-<style>
-  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; font-size: 13px; color: #1d1d1f; margin: 0; padding: 24px 32px; background: #f5f5f7; }
-  h1 { font-size: 20px; margin: 0 0 4px; }
-  h2 { font-size: 14px; margin: 24px 0 8px; }
-  .meta { color: #6e6e73; font-size: 12px; margin-bottom: 24px; }
-  .summary { display: flex; gap: 16px; margin-bottom: 24px; }
-  .summary-card { background: #fff; border-radius: 8px; padding: 12px 20px; min-width: 120px; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
-  .summary-card .num { font-size: 28px; font-weight: 700; line-height: 1; }
-  .summary-card .lbl { font-size: 11px; color: #6e6e73; margin-top: 2px; }
-  .num-red { color: #ff3b30; }
-  .num-yellow { color: #ff9f0a; }
-  .num-green { color: #34c759; }
-  table { width: 100%; border-collapse: collapse; background: #fff; border-radius: 8px; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,.08); margin-bottom: 24px; }
-  thead { background: #f0f0f5; }
-  th { text-align: left; padding: 8px 12px; font-size: 11px; text-transform: uppercase; letter-spacing: .4px; color: #6e6e73; font-weight: 600; }
-  td { padding: 8px 12px; border-top: 1px solid #f0f0f5; vertical-align: top; }
-  tr:hover td { background: #fafafa; }
-  .seg-text { max-width: 220px; white-space: pre-wrap; word-break: break-word; color: #444; font-size: 12px; }
-  .badge { display: inline-block; padding: 2px 8px; border-radius: 10px; font-size: 11px; font-weight: 600; }
-  .badge-red { background: rgba(255,59,48,.12); color: #c0392b; }
-  .badge-yellow { background: rgba(255,159,10,.12); color: #b7860e; }
-  .badge-orange { background: rgba(255,95,0,.12); color: #c0550e; }
-  .pass { color: #34c759; font-size: 15px; font-weight: 600; margin: 32px 0; }
-</style>
-</head>
-<body>
-<h1>QA Report</h1>
-<p class="meta">${esc(fileName)} &nbsp;·&nbsp; ${esc(date)}</p>
-<div class="summary">
-  <div class="summary-card"><div class="num ${spellCount > 0 ? "num-red" : "num-green"}">${spellCount}</div><div class="lbl">Spelling errors</div></div>
-  <div class="summary-card"><div class="num ${violCount > 0 ? "num-yellow" : "num-green"}">${violCount}</div><div class="lbl">Other violations</div></div>
-</div>
-${noIssues}
-${spellSection}
-${violSection}
-</body>
-</html>`;
-  }
-
   async function exportReport(format: "csv" | "html" | "xlsx") {
     const baseName = filePath.split("/").pop()?.replace(/\.[^.]+$/, "") ?? "report";
     const ext = format === "html" ? "html" : format === "xlsx" ? "xlsx" : "csv";
@@ -445,7 +312,17 @@ ${violSection}
           violations: violPayload,
         });
       } else {
-        const content = format === "html" ? buildHtmlReport() : buildCsvReport();
+        const content = format === "html"
+          ? buildHtmlReport({
+              filePath,
+              spellErrors: realErrors,
+              violations: violations ?? [],
+              isIgnored: (v) =>
+                ignoredItems.has(`viol:${v.segment_id}:${v.violation_type}:${v.source_term}`) ||
+                ignoredTypes.has(v.violation_type),
+              isSpellIgnored: (fw) => ignoredItems.has(`spell:${fw.word}`),
+            })
+          : buildCsvReport();
         await invoke("sc_save_report", { path, content });
       }
       setSaveResult(`Report exported to ${path.split("/").pop()}`);

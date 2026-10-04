@@ -153,6 +153,10 @@ function markText(text: string, needles: Needle[]): string {
 const splitList = (s: string | null | undefined): string[] =>
   !s || s === "(none)" ? [] : s.split(", ").map((x) => x.trim()).filter(Boolean);
 
+/** Case-sensitive, standalone-token needles (so "UP" does not match inside "GROUP"). */
+const wholeWords = (items: string[]): RegExp[] =>
+  items.map((w) => new RegExp(`(?<![\\w])${escRe(w)}(?![\\w])`, "g"));
+
 /** Decide what to highlight in source / target for each violation type. */
 function needlesFor(v: Violation): { src: Needle[]; tgt: Needle[] } {
   const st = v.source_term ?? "";
@@ -169,11 +173,11 @@ function needlesFor(v: Violation): { src: Needle[]; tgt: Needle[] } {
     case "placeholder_mismatch":
     case "url_email_mismatch":
     case "alphanumeric_mismatch":
-      return { src: splitList(st), tgt: splitList(tt) };
+      return { src: wholeWords(splitList(st)), tgt: wholeWords(splitList(tt)) };
     case "uppercase_mismatch":
-      return { src: splitList(st), tgt: [] };
+      return { src: wholeWords(splitList(st)), tgt: [] };
     case "camelcase_mismatch":
-      return { src: splitList(st), tgt: splitList(tt) };
+      return { src: wholeWords(splitList(st)), tgt: wholeWords(splitList(tt)) };
     case "repeated_words":
       return st ? { src: [], tgt: [new RegExp(`${escRe(st)}\\s+${escRe(st)}`, "gi")] } : { src: [], tgt: [] };
     case "double_blanks":
@@ -215,11 +219,13 @@ export interface HtmlReportOptions {
   violations: Violation[];
   /** Violations the translator reviewed and dismissed as false positives. */
   isIgnored?: (v: Violation) => boolean;
+  /** Same, for flagged spelling words. */
+  isSpellIgnored?: (fw: FlaggedWord) => boolean;
   appVersion?: string;
 }
 
 export function buildHtmlReport(opts: HtmlReportOptions): string {
-  const { filePath, spellErrors, violations, isIgnored, appVersion } = opts;
+  const { filePath, spellErrors, violations, isIgnored, isSpellIgnored, appVersion } = opts;
   const fileName = filePath.split(/[\\/]/).pop() ?? filePath;
   const generated = new Date().toLocaleString();
 
@@ -259,7 +265,7 @@ export function buildHtmlReport(opts: HtmlReportOptions): string {
       desc: `Flagged ${fw.count}×`,
       src: `<mark>${esc(fw.word)}</mark>`,
       tgt: "",
-      ignored: false,
+      ignored: isSpellIgnored ? isSpellIgnored(fw) : false,
     });
   }
 
