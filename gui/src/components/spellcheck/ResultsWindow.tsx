@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { buildHtmlReport } from "./htmlReport";
 import { invoke } from "@tauri-apps/api/core";
+import { getVersion } from "@tauri-apps/api/app";
 import { save as saveDialog } from "@tauri-apps/plugin-dialog";
 import { FlaggedWord } from "./TriageWindow";
 import { Segment, Settings, Violation } from "./SpellcheckPanel";
@@ -312,8 +313,10 @@ export default function ResultsWindow({ realErrors, filePath, settings, onBack, 
           violations: violPayload,
         });
       } else {
+        const appVersion = format === "html" ? await getVersion().catch(() => "") : "";
         const content = format === "html"
           ? buildHtmlReport({
+              appVersion,
               filePath,
               spellErrors: realErrors,
               violations: violations ?? [],

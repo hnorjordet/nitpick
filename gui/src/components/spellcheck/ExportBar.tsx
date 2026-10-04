@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
+import { getVersion } from "@tauri-apps/api/app";
 import { save as saveDialog } from "@tauri-apps/plugin-dialog";
 import { FlaggedWord } from "./TriageWindow";
 import { Violation } from "./SpellcheckPanel";
@@ -112,9 +113,10 @@ export default function ExportBar({ filePath, spellErrors, violations, isIgnored
           violations: violPayload,
         });
       } else {
+        const appVersion = await getVersion().catch(() => "");
         const content =
           format === "html"
-            ? buildHtmlReport({ filePath, spellErrors, violations, isIgnored })
+            ? buildHtmlReport({ filePath, spellErrors, violations, isIgnored, appVersion })
             : buildCsvReport(filePath, spellErrors, violations);
         await invoke("sc_save_report", { path, content });
       }

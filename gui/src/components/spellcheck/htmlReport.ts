@@ -98,19 +98,53 @@ function toRegexes(needle: Needle, text: string): RegExp[] {
   }
 }
 
-/** Render segment text as HTML: inline tags become grey chips, needles get <mark>. */
+/** Short label for an XLIFF tag, e.g. <bpt id="1" rid="3"> → "bpt 1 r3". Null if not an id-bearing XML tag. */
+function shortTagLabel(original: string): string | null {
+  const m = /^<(\/?)(\w+)([^>]*)>/.exec(original);
+  if (!m) return null;
+  const id = /\bid="([^"]*)"/.exec(m[3]);
+  const rid = /\brid="([^"]*)"/.exec(m[3]);
+  if (!id) return `${m[1]}${m[2]}`;
+  return `${m[1]}${m[2]} ${id[1]}${rid ? " r" + rid[1] : ""}`;
+}
+
+/** A tag chip carrying both forms; the report's toggle switches between them. */
+function tagChip(original: string, short: string, cls = ""): string {
+  return `<span class="tag ${cls}"><span class="t-short">${esc(short)}</span><span class="t-full">${esc(original)}</span></span>`;
+}
+
+/** Render segment text as HTML: inline tags become chips, needles get <mark>. */
 function renderText(raw: string, needles: Needle[]): string {
   if (!raw) return `<span class="empty">(empty)</span>`;
   const parts = processSegmentTags(raw).displayParts;
   return parts
     .map((p) => {
       if (p.type === "tag") {
-        const cls = p.tagType === "close" ? "tag tag-close" : "tag";
-        return `<span class="${cls}" title="${esc(p.original)}">${p.tagType === "close" ? "/" : ""}${p.number}</span>`;
+        return tagChip(p.original, (p.tagType === "close" ? "/" : "") + p.number, p.tagType === "close" ? "tag-close" : "");
       }
       return markText(p.content, needles);
     })
     .join("");
+}
+
+/** Items in `a` that have no counterpart in `b` (multiset difference). */
+function multisetDiff(a: string[], b: string[]): string[] {
+  const counts = new Map<string, number>();
+  for (const x of b) counts.set(x, (counts.get(x) ?? 0) + 1);
+  const out: string[] = [];
+  for (const x of a) {
+    const c = counts.get(x) ?? 0;
+    if (c > 0) counts.set(x, c - 1);
+    else out.push(x);
+  }
+  return out;
+}
+
+function tagDiffHtml(label: string, tags: string[]): string {
+  if (tags.length === 0) return "";
+  return `<div class="tagdiff"><span class="tagdiff-lbl">${esc(label)}</span>${tags
+    .map((t) => tagChip(t, shortTagLabel(t) ?? t, "tag-bad"))
+    .join(" ")}</div>`;
 }
 
 function markText(text: string, needles: Needle[]): string {
@@ -203,6 +237,9 @@ interface ReportIssue {
   desc: string;
   src: string;
   tgt: string;
+  /** Extra HTML under source/target (tag diffs). */
+  srcExtra?: string;
+  tgtExtra?: string;
   ignored: boolean;
 }
 
@@ -236,7 +273,7 @@ export function buildHtmlReport(opts: HtmlReportOptions): string {
     const { src, tgt } = needlesFor(v);
     const type = v.violation_type;
     const m = v.match_percent;
-    issues.push({
+    const issue: ReportIssue = {
       id: id++,
       cat: v.check_source ?? "qa",
       type,
@@ -249,7 +286,14 @@ export function buildHtmlReport(opts: HtmlReportOptions): string {
       src: renderText(v.source_text ?? "", src),
       tgt: renderText(v.target_text ?? "", tgt),
       ignored: isIgnored ? isIgnored(v) : false,
-    });
+    };
+    if (type === "tag_mismatch") {
+      const srcTags = splitList(v.source_term);
+      const tgtTags = splitList(v.target_term);
+      issue.srcExtra = tagDiffHtml("Missing in target:", multisetDiff(srcTags, tgtTags));
+      issue.tgtExtra = tagDiffHtml("Extra in target:", multisetDiff(tgtTags, srcTags));
+    }
+    issues.push(issue);
   }
 
   for (const fw of spellErrors) {
@@ -333,7 +377,7 @@ dl.details dt { color: var(--muted); } dl.details dd { margin: 0; word-break: br
 .group > h2 .sub { opacity: .7; font-weight: 400; font-size: 12px; }
 .group.closed > .gb { display: none; }
 .gb { background: var(--card); border: 1px solid var(--line); border-top: 0; border-radius: 0 0 10px 10px; overflow-x: auto; }
-table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+table { width: 100%; min-width: 900px; border-collapse: collapse; table-layout: fixed; }
 thead th { position: sticky; top: 0; z-index: 2; background: #eef0f5; text-align: left; padding: 7px 10px; font-size: 11px; text-transform: uppercase; letter-spacing: .4px; color: var(--muted); border-bottom: 1px solid var(--line); }
 td { padding: 8px 10px; vertical-align: top; border-bottom: 1px solid var(--line); word-break: break-word; }
 tr.issue { border-left: 4px solid transparent; }
@@ -343,15 +387,24 @@ tr.sev-info td:first-child { box-shadow: inset 4px 0 0 var(--info); }
 tr.issue.ignored { opacity: .6; background: repeating-linear-gradient(135deg, #fafafa, #fafafa 8px, #f3f3f6 8px, #f3f3f6 16px); }
 tr.flash td { animation: flash 1.6s ease-out; }
 @keyframes flash { from { background: #fff3b0; } to { background: transparent; } }
-.c-type { width: 190px; } .c-seg { width: 70px; } .c-file { width: 170px; } .c-match { width: 62px; text-align: right; }
+.c-type { width: 190px; } .c-seg { width: 64px; } .c-file { width: 150px; } .c-match { width: 62px; text-align: right; }
 .pill { display: inline-block; padding: 1px 8px; border-radius: 10px; font-size: 11px; font-weight: 600; }
 .p-error { background: var(--err-bg); color: var(--err); } .p-warning { background: var(--warn-bg); color: var(--warn); } .p-info { background: var(--info-bg); color: var(--info); }
 .reviewed { display: inline-block; margin-top: 4px; font-size: 11px; color: var(--muted); border: 1px solid var(--line); border-radius: 10px; padding: 0 7px; background: #fff; }
 .desc { color: var(--muted); font-size: 12px; margin-top: 3px; }
 mark { background: var(--mark); color: inherit; border-radius: 3px; padding: 0 1px; box-shadow: 0 0 0 1px #e6bf00 inset; }
 mark.ws { background: #ffd0d0; box-shadow: 0 0 0 1px #e08080 inset; color: #a33; }
-.tag { display: inline-block; background: #dfe3ec; color: #4a5368; border-radius: 4px; padding: 0 5px; margin: 0 1px; font-size: 11px; font-weight: 600; vertical-align: 1px; }
+.tag { display: inline-block; white-space: nowrap; background: #dfe3ec; color: #4a5368; border-radius: 4px; padding: 0 5px; margin: 0 1px; font-size: 11px; font-weight: 600; vertical-align: 1px; }
 .tag-close { background: #cfd5e3; }
+.tag .t-full { display: none; font-family: ui-monospace, Menlo, Consolas, monospace; font-weight: 400; }
+body.full-tags .tag { white-space: normal; word-break: break-all; }
+body.full-tags .tag .t-full { display: inline; }
+body.full-tags .tag .t-short { display: none; }
+.tag.tag-bad { background: var(--err-bg); color: var(--err); box-shadow: 0 0 0 1px #f0b3b7 inset; }
+.tagdiff { margin-top: 6px; line-height: 2; }
+.tagdiff-lbl { font-size: 11px; color: var(--muted); margin-right: 6px; }
+.tagtoggle { margin-left: auto; font: inherit; font-size: 12px; padding: 4px 10px; border-radius: 6px; border: 1px solid rgba(255,255,255,.4); background: transparent; color: #fff; cursor: pointer; }
+.tagtoggle:hover { background: rgba(255,255,255,.12); }
 .empty { color: var(--muted); font-style: italic; }
 .none { padding: 30px; text-align: center; color: var(--ok); font-weight: 600; font-size: 15px; }
 .nomatch { padding: 24px; text-align: center; color: var(--muted); }
@@ -368,6 +421,7 @@ footer { text-align: center; color: var(--muted); font-size: 11px; margin-top: 3
 <header class="top">
   <h1>Nitpick QA report</h1>
   <span class="sub" id="top-sub"></span>
+  <button type="button" class="tagtoggle" id="tag-toggle" title="Switch inline tags between short numbers and full tag text"></button>
 </header>
 <main>
   <section class="panel" id="details-panel">
@@ -399,11 +453,18 @@ footer { text-align: center; color: var(--muted); font-size: 11px; margin-top: 3
   var active = I.filter(function (i) { return !i.ignored; });
   var ignored = I.filter(function (i) { return i.ignored; });
   var files = Array.from(new Set(I.map(function (i) { return i.file; }).filter(Boolean))).sort();
+  var showFile = files.length > 1;
   var types = {};
   I.forEach(function (i) { types[i.type] = i.typeLabel; });
   var catLabel = {}; D.categories.forEach(function (c) { catLabel[c.key] = c.label; });
 
   document.getElementById("top-sub").textContent = D.fileName + "  ·  " + D.generated;
+
+  // Tag display toggle (short numbers <-> full tag text)
+  var tagBtn = document.getElementById("tag-toggle");
+  function syncTagBtn() { tagBtn.textContent = "Tags: " + (document.body.classList.contains("full-tags") ? "full text" : "short"); }
+  tagBtn.addEventListener("click", function () { document.body.classList.toggle("full-tags"); syncTagBtn(); });
+  syncTagBtn();
 
   // Panels collapse
   Array.prototype.forEach.call(document.querySelectorAll(".panel > .ph"), function (h) {
@@ -529,7 +590,7 @@ footer { text-align: center; color: var(--muted); font-size: 11px; margin-top: 3
       var body = el("div", "gb");
       var table = el("table");
       var spell = c.key === "spelling";
-      table.innerHTML = "<thead><tr><th class=c-type>Issue</th><th class=c-seg>Seg #</th><th class=c-file>File</th>" +
+      table.innerHTML = "<thead><tr><th class=c-type>Issue</th><th class=c-seg>Seg #</th>" + (showFile ? "<th class=c-file>File</th>" : "") +
         (spell ? "" : "<th class=c-match>Match</th>") +
         "<th>" + (spell ? "Word" : "Source") + "</th>" + (spell ? "" : "<th>Target</th>") + "</tr></thead>";
       var tb = el("tbody");
@@ -540,9 +601,9 @@ footer { text-align: center; color: var(--muted); font-size: 11px; margin-top: 3
           '<td><span class="pill p-' + i.sev + '">' + esc(i.typeLabel) + "</span>" +
           (i.ignored ? '<br><span class="reviewed">Reviewed – false positive</span>' : "") +
           '<div class="desc">' + esc(i.desc) + "</div></td>" +
-          "<td>" + esc(i.seg) + "</td><td>" + esc(i.file) + "</td>" +
+          "<td>" + esc(i.seg) + "</td>" + (showFile ? "<td>" + esc(i.file) + "</td>" : "") +
           (spell ? "" : '<td class="c-match">' + esc(i.match) + "</td>") +
-          "<td>" + i.src + "</td>" + (spell ? "" : "<td>" + i.tgt + "</td>");
+          "<td>" + i.src + (i.srcExtra || "") + "</td>" + (spell ? "" : "<td>" + i.tgt + (i.tgtExtra || "") + "</td>");
         tb.appendChild(tr);
       });
       table.appendChild(tb);
