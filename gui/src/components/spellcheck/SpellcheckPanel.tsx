@@ -33,6 +33,7 @@ export interface Violation {
   source_text: string;
   target_text: string;
   check_source: "termlist" | "checklist" | "number" | "qa";
+  match_percent?: string | number | null;
 }
 
 export interface FileData {

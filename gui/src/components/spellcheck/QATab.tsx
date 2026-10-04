@@ -227,7 +227,12 @@ export default function QATab({ fileData, filePath, settings, onRunAll, runningA
           )}
         </button>
         {ran && violations.length > 0 && (
-          <ExportBar filePath={filePath} spellErrors={[]} violations={violations} />
+          <ExportBar
+            filePath={filePath}
+            spellErrors={[]}
+            violations={violations}
+            isIgnored={(v) => ignoredItems.has(itemKey(v)) || ignoredTypes.has(v.violation_type)}
+          />
         )}
       </div>
 
