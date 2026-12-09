@@ -631,6 +631,7 @@ function App({ onFileLoaded, externalFilePath }: AppProps = {}) {
   const qaModalRef = useFocusTrap(showQAModal);
   const tmxModalRef = useFocusTrap(showTmxLangPicker);
   const profileEditorRef = useFocusTrap(showProfileEditor);
+  const specialCharsMenuRef = useFocusTrap(showSpecialCharsMenu);
 
   // Filter units based on search
   const filteredUnits = useMemo(() => {
@@ -3397,8 +3398,16 @@ function App({ onFileLoaded, externalFilePath }: AppProps = {}) {
 
       {/* Special Characters Menu */}
       {showSpecialCharsMenu && (
-        <div className="special-chars-menu">
-          <h3>Insert Special Character</h3>
+        <div className="library-modal-overlay" onClick={() => setShowSpecialCharsMenu(false)} role="presentation">
+        <div
+          ref={specialCharsMenuRef}
+          className="special-chars-menu"
+          onClick={(e) => e.stopPropagation()}
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="special-chars-title"
+        >
+          <h3 id="special-chars-title">Insert Special Character</h3>
           <div className="special-chars-grid">
             <button onClick={() => insertSpecialChar('\u00A0', 'search')} title="Non-breaking space">
               NBSP (hard space)
@@ -3438,9 +3447,10 @@ function App({ onFileLoaded, externalFilePath }: AppProps = {}) {
             </button>
           </div>
           <p className="special-chars-note">Click a character to insert into search field</p>
-          <button onClick={() => setShowSpecialCharsMenu(false)} className="close-menu-btn">
+          <button onClick={() => setShowSpecialCharsMenu(false)} className="close-menu-btn" aria-label="Close special characters menu">
             Close
           </button>
+        </div>
         </div>
       )}
 
