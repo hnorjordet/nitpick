@@ -36,6 +36,10 @@
   background: var(--color-surface-2);
 }
 
+.panel-btn:active {
+  transform: scale(0.97);
+}
+
 .panel-btn.active {
   background: var(--color-accent);
   color: var(--color-text-on-accent);
@@ -72,6 +76,11 @@
   opacity: 0.4;
   cursor: default;
   pointer-events: none;
+}
+
+.btn:active:not(:disabled) {
+  transform: scale(0.97);
+  filter: brightness(0.95);
 }
 
 .btn-primary {
@@ -196,6 +205,10 @@
 .modal-close-btn:hover {
   color: var(--color-text);
   background: var(--color-surface-2);
+}
+
+.modal-close-btn:active {
+  transform: scale(0.93);
 }
 
 .modal-body {

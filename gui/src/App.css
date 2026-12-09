@@ -19,6 +19,59 @@ a:focus-visible {
   outline-offset: 2px;
 }
 
+/* Global active state for buttons — provides tactile press feedback */
+button:active:not(:disabled),
+.header-btn:active:not(:disabled),
+.theme-toggle-btn:active,
+.hidden-chars-btn:active,
+.simplify-tags-btn:active,
+.library-btn:active,
+.qa-profiles-btn:active,
+.qa-checks-btn:active,
+.special-chars-btn:active,
+.help-btn:active,
+.settings-btn:active,
+.open-btn:active,
+.save-btn:active,
+.discard-btn:active,
+.clear-btn:active,
+.search-btn:active,
+.replace-btn:active:not(:disabled),
+.jump-btn:active:not(:disabled),
+.close-menu-btn:active,
+.editor-save-btn:active,
+.editor-cancel-btn:active,
+.icu-fix-btn:active,
+.close-library-btn:active,
+.export-library-btn:active,
+.import-library-btn:active,
+.add-entry-btn:active,
+.cancel-edit-btn:active,
+.edit-entry-btn:active,
+.delete-entry-btn:active,
+.quick-apply-btn:active,
+.edit-profile-btn:active,
+.export-profile-btn:active,
+.delete-profile-btn:active,
+.run-profile-btn:active,
+.run-checks-btn:active:not(:disabled),
+.replace-all-btn:active:not(:disabled),
+.stage-fixes-btn:active:not(:disabled),
+.select-all-btn:active,
+.deselect-all-btn:active,
+.manage-profiles-btn:active,
+.add-pattern-btn:active,
+.add-check-btn:active,
+.import-checks-btn:active,
+.move-btn:active:not(:disabled),
+.remove-check-btn:active,
+.cancel-btn:active,
+.save-profile-btn:active,
+.settings-close-btn:active {
+  transform: scale(0.97);
+  filter: brightness(0.95);
+}
+
 /* Skip to main content link - only visible on focus */
 .skip-link {
   position: absolute;

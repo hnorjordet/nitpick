@@ -13,6 +13,17 @@
   outline-offset: 2px;
 }
 
+/* ── Global active state for buttons — tactile press feedback ───────────── */
+.tab-btn:active,
+.sidebar-tab-btn:active,
+.sidebar-item-ignore-btn:active,
+.sort-btn:active,
+.remove-btn:active,
+.sc-open-btn:active {
+  transform: scale(0.97);
+  filter: brightness(0.95);
+}
+
 .spellcheck-panel {
   display: flex;
   flex-direction: column;
