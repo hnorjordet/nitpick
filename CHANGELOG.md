@@ -5,6 +5,20 @@ All notable changes to Nitpick will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.3.0] - 2026-12-09
+
+### Added
+- **Consistent button press feedback** — all buttons now show tactile `:active` state with `scale(0.97)` and `brightness(0.95)`
+- **New `.btn` component system** — consolidated button styling with variants: `.btn-primary`, `.btn-success`, `.btn-secondary`, `.btn-danger`, `.btn-outline-danger`, `.btn-ghost`, `.btn-icon`
+
+### Fixed
+- **Special characters menu accessibility** — added focus-trap, modal overlay, and proper ARIA attributes (`role="dialog"`, `aria-modal`, `aria-labelledby`)
+- **Focus indicator consistency** — consolidated focus styles across all CSS files
+
+### Changed
+- **CSS cleanup** — removed ~50 lines of duplicate `:active` rules, consolidated focus rules, added documentation for legacy modal styles
+- **Button migration** — all buttons in App.tsx now use the `.btn` base class with appropriate variants
+
 ## [1.2.0] - 2026-06-08
 
 ### Added
