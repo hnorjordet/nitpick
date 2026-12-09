@@ -26,6 +26,11 @@ from typing import Dict, List
 from terminology.term_checker import Violation
 from qachecks.number_checker import _TAG_RE
 
+# Phrase-style inline tags that are stored as plain text, e.g. "{1>" and "<1}"
+# (XML-escaped in *_raw as "{1&gt;" and "&lt;1}"). Not matched by _TAG_RE,
+# which only covers XML/HTML tags.
+_PHRASE_TAG_RE = re.compile(r"\{\d+(?:>|&gt;)|(?:<|&lt;)\d+\}")
+
 # All available QA check IDs
 ALL_QA_CHECKS = [
     "untranslated",
@@ -118,8 +123,8 @@ def _check_source_equals_target(seg) -> List[Violation]:
 
 
 def _check_tag_mismatch(seg) -> List[Violation]:
-    src_tags = sorted(_TAG_RE.findall(seg.source_raw))
-    tgt_tags = sorted(_TAG_RE.findall(seg.target_raw))
+    src_tags = sorted(_TAG_RE.findall(seg.source_raw) + _PHRASE_TAG_RE.findall(seg.source_raw))
+    tgt_tags = sorted(_TAG_RE.findall(seg.target_raw) + _PHRASE_TAG_RE.findall(seg.target_raw))
     if src_tags != tgt_tags:
         missing = [t for t in src_tags if t not in tgt_tags]
         extra = [t for t in tgt_tags if t not in src_tags]
