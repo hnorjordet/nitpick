@@ -2693,14 +2693,14 @@ function App({ onFileLoaded, externalFilePath }: AppProps = {}) {
               setShowQAModal(!showQAModal);
               if (!showQAModal) loadQAProfiles();
             }}
-            className="qa-checks-btn"
+            className="btn btn-success qa-checks-btn"
             title="Batch Checks"
           >
             ✓ Batch Checks
           </button>
           <button
             onClick={() => setSimplifyTags(!simplifyTags)}
-            className={`simplify-tags-btn${simplifyTags ? ' active' : ''}`}
+            className={`btn btn-ghost simplify-tags-btn${simplifyTags ? ' active' : ''}`}
             aria-label={simplifyTags ? "Show full tags" : "Simplify tags to numbered placeholders"}
             title={simplifyTags ? "Show full tags" : "Simplify tags to numbered placeholders"}
           >
@@ -2708,7 +2708,7 @@ function App({ onFileLoaded, externalFilePath }: AppProps = {}) {
           </button>
           <button
             onClick={() => setShowHiddenChars(!showHiddenChars)}
-            className="hidden-chars-btn"
+            className="btn btn-ghost hidden-chars-btn"
             aria-label={showHiddenChars ? "Hide hidden characters" : "Show hidden characters"}
             title={showHiddenChars ? "Hide hidden characters" : "Show hidden characters (spaces, line breaks, tabs)"}
           >
@@ -2716,21 +2716,21 @@ function App({ onFileLoaded, externalFilePath }: AppProps = {}) {
           </button>
           <button
             onClick={() => setDarkMode(!darkMode)}
-            className="theme-toggle-btn"
+            className="btn btn-ghost theme-toggle-btn"
             aria-label={darkMode ? "Switch to light mode" : "Switch to dark mode"}
             title={darkMode ? "Switch to light mode" : "Switch to dark mode"}
           >
             {darkMode ? '☀️' : '🌙'}
           </button>
-          <button onClick={openFile} className="open-btn" title="Open file (Ctrl/Cmd+O)">
+          <button onClick={openFile} className="btn btn-primary open-btn" title="Open file (Ctrl/Cmd+O)">
             Open file
           </button>
           {hasChanges && (
             <>
-              <button onClick={discardChanges} className="discard-btn" title="Discard all changes">
+              <button onClick={discardChanges} className="btn btn-outline-danger discard-btn" title="Discard all changes">
                 Discard Changes
               </button>
-              <button onClick={saveFile} className="save-btn">
+              <button onClick={saveFile} className="btn btn-success save-btn">
                 Save Changes ({editedUnits.size})
               </button>
             </>
@@ -2794,11 +2794,11 @@ function App({ onFileLoaded, externalFilePath }: AppProps = {}) {
                   }
                 }}
                 disabled={!tmxTargetLang}
-                className="apply-btn"
+                className="btn btn-primary apply-btn"
               >
                 Open
               </button>
-              <button onClick={() => { setShowTmxLangPicker(false); setPendingTmxPath(""); }} className="cancel-btn">
+              <button onClick={() => { setShowTmxLangPicker(false); setPendingTmxPath(""); }} className="btn btn-secondary cancel-btn">
                 Cancel
               </button>
             </div>
@@ -2812,7 +2812,7 @@ function App({ onFileLoaded, externalFilePath }: AppProps = {}) {
           <div ref={helpModalRef} className="library-modal help-modal" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true" aria-labelledby="help-modal-title">
             <div className="library-header">
               <h2 id="help-modal-title">Keyboard Shortcuts</h2>
-              <button onClick={() => setShowHelpModal(false)} className="close-library-btn" aria-label="Close help modal">
+              <button onClick={() => setShowHelpModal(false)} className="btn btn-icon btn-ghost close-library-btn" aria-label="Close help modal">
                 ✕
               </button>
             </div>
@@ -2909,7 +2909,7 @@ function App({ onFileLoaded, externalFilePath }: AppProps = {}) {
           >
             <div className="library-header">
               <h2 id="user-guide-title">User Guide</h2>
-              <button onClick={() => setShowUserGuideModal(false)} className="close-library-btn" aria-label="Close user guide">
+              <button onClick={() => setShowUserGuideModal(false)} className="btn btn-icon btn-ghost close-library-btn" aria-label="Close user guide">
                 ✕
               </button>
             </div>
@@ -2948,7 +2948,7 @@ function App({ onFileLoaded, externalFilePath }: AppProps = {}) {
           >
             <div className="library-header">
               <h2 id="changelog-title">Changelog</h2>
-              <button onClick={() => setShowChangelogModal(false)} className="close-library-btn" aria-label="Close changelog">
+              <button onClick={() => setShowChangelogModal(false)} className="btn btn-icon btn-ghost close-library-btn" aria-label="Close changelog">
                 ✕
               </button>
             </div>
@@ -2979,7 +2979,7 @@ function App({ onFileLoaded, externalFilePath }: AppProps = {}) {
           <div ref={aboutModalRef} className="library-modal about-modal" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true" aria-labelledby="about-modal-title">
             <div className="library-header">
               <h2 id="about-modal-title">About Nitpick</h2>
-              <button onClick={() => setShowAboutModal(false)} className="close-library-btn" aria-label="Close about dialog">
+              <button onClick={() => setShowAboutModal(false)} className="btn btn-icon btn-ghost close-library-btn" aria-label="Close about dialog">
                 ✕
               </button>
             </div>
@@ -3012,7 +3012,7 @@ function App({ onFileLoaded, externalFilePath }: AppProps = {}) {
           <div className="library-modal update-modal" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true" aria-labelledby="update-modal-title">
             <div className="library-header">
               <h2 id="update-modal-title">🎉 Oppdatering Tilgjengelig!</h2>
-              <button onClick={() => setUpdateAvailable(false)} className="close-library-btn" aria-label="Close update dialog">
+              <button onClick={() => setUpdateAvailable(false)} className="btn btn-icon btn-ghost close-library-btn" aria-label="Close update dialog">
                 ✕
               </button>
             </div>
@@ -3079,7 +3079,7 @@ function App({ onFileLoaded, externalFilePath }: AppProps = {}) {
           <div ref={settingsModalRef} className="library-modal settings-modal" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true" aria-labelledby="settings-modal-title">
             <div className="library-header">
               <h2 id="settings-modal-title">Settings</h2>
-              <button onClick={() => setShowSettingsModal(false)} className="close-library-btn" aria-label="Close settings">
+              <button onClick={() => setShowSettingsModal(false)} className="btn btn-icon btn-ghost close-library-btn" aria-label="Close settings">
                 ✕
               </button>
             </div>
@@ -3222,7 +3222,7 @@ function App({ onFileLoaded, externalFilePath }: AppProps = {}) {
               </div>
 
               <div className="settings-actions">
-                <button onClick={() => setShowSettingsModal(false)} className="settings-close-btn">
+                <button onClick={() => setShowSettingsModal(false)} className="btn btn-secondary settings-close-btn">
                   Close
                 </button>
               </div>
@@ -3238,13 +3238,13 @@ function App({ onFileLoaded, externalFilePath }: AppProps = {}) {
             <div className="library-header">
               <h2 id="library-modal-title">Regex Library</h2>
               <div className="library-header-actions">
-                <button onClick={exportRegexLibrary} className="export-library-btn" title="Export library to XML file">
+                <button onClick={exportRegexLibrary} className="btn btn-secondary export-library-btn" title="Export library to XML file">
                   Export
                 </button>
-                <button onClick={importRegexLibrary} className="import-library-btn" title="Import library from XML file">
+                <button onClick={importRegexLibrary} className="btn btn-secondary import-library-btn" title="Import library from XML file">
                   Import
                 </button>
-                <button onClick={() => setShowLibraryModal(false)} className="close-library-btn" aria-label="Close regex library">
+                <button onClick={() => setShowLibraryModal(false)} className="btn btn-icon btn-ghost close-library-btn" aria-label="Close regex library">
                   ✕
                 </button>
               </div>
@@ -3335,11 +3335,11 @@ function App({ onFileLoaded, externalFilePath }: AppProps = {}) {
                   </div>
                 </div>
                 <div className="form-actions">
-                  <button onClick={addOrUpdateEntry} className="add-entry-btn">
+                  <button onClick={addOrUpdateEntry} className="btn btn-success add-entry-btn">
                     {editingEntry ? 'Update Entry' : 'Add Entry'}
                   </button>
                   {editingEntry && (
-                    <button onClick={cancelEdit} className="cancel-edit-btn">
+                    <button onClick={cancelEdit} className="btn btn-secondary cancel-edit-btn">
                       Cancel
                     </button>
                   )}
@@ -3367,7 +3367,7 @@ function App({ onFileLoaded, externalFilePath }: AppProps = {}) {
                           <div className="entry-actions">
                             <button
                               onClick={() => startEditEntry(entry)}
-                              className="edit-entry-btn"
+                              className="btn btn-sm btn-secondary edit-entry-btn"
                               aria-label={`Edit ${entry.name}`}
                               title="Edit"
                             >
@@ -3375,7 +3375,7 @@ function App({ onFileLoaded, externalFilePath }: AppProps = {}) {
                             </button>
                             <button
                               onClick={() => deleteEntry(entry.id)}
-                              className="delete-entry-btn"
+                              className="btn btn-sm btn-danger delete-entry-btn"
                               aria-label={`Delete ${entry.name}`}
                               title="Delete"
                             >
@@ -3447,7 +3447,7 @@ function App({ onFileLoaded, externalFilePath }: AppProps = {}) {
             </button>
           </div>
           <p className="special-chars-note">Click a character to insert into search field</p>
-          <button onClick={() => setShowSpecialCharsMenu(false)} className="close-menu-btn" aria-label="Close special characters menu">
+          <button onClick={() => setShowSpecialCharsMenu(false)} className="btn btn-secondary close-menu-btn" aria-label="Close special characters menu">
             Close
           </button>
         </div>
@@ -3461,13 +3461,13 @@ function App({ onFileLoaded, externalFilePath }: AppProps = {}) {
             <div className="library-header">
               <h2 id="qa-profiles-title">Batch Check Profiles</h2>
               <div className="header-actions">
-                <button onClick={importQAProfile} className="import-library-btn" title="Import profile from XML file">
+                <button onClick={importQAProfile} className="btn btn-secondary import-library-btn" title="Import profile from XML file">
                   Import
                 </button>
-                <button onClick={createNewProfile} className="manage-profiles-btn" title="Create New Profile">
+                <button onClick={createNewProfile} className="btn btn-secondary manage-profiles-btn" title="Create New Profile">
                   ➕ New Profile
                 </button>
-                <button onClick={() => setShowProfileManager(false)} className="close-library-btn" aria-label="Close profile manager">
+                <button onClick={() => setShowProfileManager(false)} className="btn btn-icon btn-ghost close-library-btn" aria-label="Close profile manager">
                   ✕
                 </button>
               </div>
@@ -3493,7 +3493,7 @@ function App({ onFileLoaded, externalFilePath }: AppProps = {}) {
                         <div className="profile-card-actions">
                           <button
                             onClick={() => editProfile(profile)}
-                            className="edit-profile-btn"
+                            className="btn btn-sm btn-secondary edit-profile-btn"
                             title="Edit this profile"
                           >
                             ✏️ Edit
@@ -3506,14 +3506,14 @@ function App({ onFileLoaded, externalFilePath }: AppProps = {}) {
                                 await exportQAProfile();
                               }, 100);
                             }}
-                            className="export-profile-btn"
+                            className="btn btn-sm btn-secondary export-profile-btn"
                             title="Export this profile"
                           >
                             📤 Export
                           </button>
                           <button
                             onClick={() => deleteProfile(profile)}
-                            className="delete-profile-btn"
+                            className="btn btn-sm btn-danger delete-profile-btn"
                             title="Delete this profile"
                           >
                             🗑️ Delete
@@ -3524,7 +3524,7 @@ function App({ onFileLoaded, externalFilePath }: AppProps = {}) {
                               setShowProfileManager(false);
                               setShowQAModal(true);
                             }}
-                            className="run-profile-btn"
+                            className="btn btn-sm btn-success run-profile-btn"
                             title="Run this profile"
                           >
                             ▶️ Run
@@ -3547,10 +3547,10 @@ function App({ onFileLoaded, externalFilePath }: AppProps = {}) {
             <div className="library-header">
               <h2 id="qa-checks-title">Batch Checks</h2>
               <div className="header-actions">
-                <button onClick={createNewProfile} className="manage-profiles-btn" title="Manage Batch Check Profiles">
+                <button onClick={createNewProfile} className="btn btn-secondary manage-profiles-btn" title="Manage Batch Check Profiles">
                   ⚙️ Manage Profiles
                 </button>
-                <button onClick={() => setShowQAModal(false)} className="close-library-btn" aria-label="Close batch checks">
+                <button onClick={() => setShowQAModal(false)} className="btn btn-icon btn-ghost close-library-btn" aria-label="Close batch checks">
                   ✕
                 </button>
               </div>
@@ -3567,7 +3567,7 @@ function App({ onFileLoaded, externalFilePath }: AppProps = {}) {
                         const profile = qaProfiles.find(p => p.path === selectedProfile);
                         if (profile) editProfile(profile);
                       }}
-                      className="edit-profile-btn"
+                      className="btn btn-sm btn-secondary edit-profile-btn"
                       title="Edit this profile"
                     >
                       ✏️ Edit
@@ -3601,7 +3601,7 @@ function App({ onFileLoaded, externalFilePath }: AppProps = {}) {
                 <button
                   onClick={runBatchChecks}
                   disabled={!filePath || !selectedProfile || qaIsRunning}
-                  className="run-checks-btn"
+                  className="btn btn-success run-checks-btn"
                 >
                   {qaIsRunning ? 'Running...' : '🔍 Run Checks'}
                 </button>
@@ -3615,16 +3615,16 @@ function App({ onFileLoaded, externalFilePath }: AppProps = {}) {
                     <button
                       onClick={runBatchReplace}
                       disabled={qaIsRunning}
-                      className="replace-all-btn"
+                      className="btn btn-success replace-all-btn"
                       title="Apply all fixes directly to file on disk (no review)"
                     >
                       Replace All (direct)
                     </button>
                     <div className="qa-select-controls">
-                      <button onClick={() => toggleAllMatches(true)} className="select-all-btn">
+                      <button onClick={() => toggleAllMatches(true)} className="btn btn-sm btn-secondary select-all-btn">
                         Select All
                       </button>
-                      <button onClick={() => toggleAllMatches(false)} className="deselect-all-btn">
+                      <button onClick={() => toggleAllMatches(false)} className="btn btn-sm btn-secondary deselect-all-btn">
                         Deselect All
                       </button>
                     </div>
@@ -3643,7 +3643,7 @@ function App({ onFileLoaded, externalFilePath }: AppProps = {}) {
                       <button
                         onClick={stageBatchFixes}
                         disabled={qaIsRunning || selectedMatches.size === 0}
-                        className="stage-fixes-btn"
+                        className="btn btn-success stage-fixes-btn"
                         title="Stage selected fixes as pending edits — review before saving"
                       >
                         Stage {selectedMatches.size} fix{selectedMatches.size !== 1 ? 'es' : ''}
@@ -3748,7 +3748,7 @@ function App({ onFileLoaded, externalFilePath }: AppProps = {}) {
           <div ref={profileEditorRef} className="library-modal profile-editor-modal" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true" aria-labelledby="profile-editor-title">
             <div className="library-header">
               <h2 id="profile-editor-title">{editingProfile ? 'Edit Batch Check Profile' : 'New Batch Check Profile'}</h2>
-              <button onClick={() => setShowProfileEditor(false)} className="close-library-btn" aria-label="Close profile editor">
+              <button onClick={() => setShowProfileEditor(false)} className="btn btn-icon btn-ghost close-library-btn" aria-label="Close profile editor">
                 ✕
               </button>
             </div>
@@ -3804,7 +3804,7 @@ function App({ onFileLoaded, externalFilePath }: AppProps = {}) {
                             </div>
                             <button
                               onClick={() => addPatternFromLibrary(entry)}
-                              className="add-pattern-btn"
+                              className="btn btn-sm btn-secondary add-pattern-btn"
                               title="Add to profile"
                             >
                               +
@@ -3822,10 +3822,10 @@ function App({ onFileLoaded, externalFilePath }: AppProps = {}) {
                 <div className="checks-header">
                   <h3>Checks ({profileChecks.length})</h3>
                   <div className="checks-header-buttons">
-                    <button onClick={addCheckToProfile} className="add-check-btn">
+                    <button onClick={addCheckToProfile} className="btn btn-success add-check-btn">
                       + Add Custom Check
                     </button>
-                    <button onClick={importChecksFromXML} className="import-checks-btn" title="Import checks from XML file">
+                    <button onClick={importChecksFromXML} className="btn btn-secondary import-checks-btn" title="Import checks from XML file">
                       Import from XML
                     </button>
                   </div>
@@ -3846,7 +3846,7 @@ function App({ onFileLoaded, externalFilePath }: AppProps = {}) {
                               onClick={() => moveCheckUp(index)}
                               disabled={index === 0}
                               title="Move up"
-                              className="move-btn"
+                              className="btn btn-sm btn-secondary move-btn"
                             >
                               ↑
                             </button>
@@ -3854,7 +3854,7 @@ function App({ onFileLoaded, externalFilePath }: AppProps = {}) {
                               onClick={() => moveCheckDown(index)}
                               disabled={index === profileChecks.length - 1}
                               title="Move down"
-                              className="move-btn"
+                              className="btn btn-sm btn-secondary move-btn"
                             >
                               ↓
                             </button>
@@ -3948,7 +3948,7 @@ function App({ onFileLoaded, externalFilePath }: AppProps = {}) {
                         </div>
 
                         <div className="check-actions">
-                          <button onClick={() => removeCheck(index)} className="remove-check-btn" title="Remove check">
+                          <button onClick={() => removeCheck(index)} className="btn btn-sm btn-danger remove-check-btn" title="Remove check">
                             🗑️
                           </button>
                         </div>
@@ -3960,10 +3960,10 @@ function App({ onFileLoaded, externalFilePath }: AppProps = {}) {
 
               {/* Save Button */}
               <div className="editor-footer">
-                <button onClick={() => setShowProfileEditor(false)} className="cancel-btn">
+                <button onClick={() => setShowProfileEditor(false)} className="btn btn-secondary cancel-btn">
                   Cancel
                 </button>
-                <button onClick={saveProfile} className="save-profile-btn">
+                <button onClick={saveProfile} className="btn btn-success save-profile-btn">
                   Save Profile
                 </button>
               </div>
@@ -4088,7 +4088,7 @@ function App({ onFileLoaded, externalFilePath }: AppProps = {}) {
                 )}
                 <button
                   onClick={() => setShowQuickApply(!showQuickApply)}
-                  className="quick-apply-btn"
+                  className="btn btn-success quick-apply-btn"
                   title="Quick Apply from Library"
                 >
                   📋
@@ -4129,11 +4129,11 @@ function App({ onFileLoaded, externalFilePath }: AppProps = {}) {
               </div>
 
               {!liveSearch && (
-                <button onClick={handleSearch} className="search-btn">
+                <button onClick={handleSearch} className="btn btn-primary search-btn">
                   Search
                 </button>
               )}
-              <button onClick={handleClearSearch} className="clear-btn" title="Clear search and replace fields">
+              <button onClick={handleClearSearch} className="btn btn-secondary clear-btn" title="Clear search and replace fields">
                 Clear
               </button>
               <input
@@ -4146,7 +4146,7 @@ function App({ onFileLoaded, externalFilePath }: AppProps = {}) {
               <button
                 onClick={replaceInMatches}
                 disabled={!searchPattern || !replacePattern || displayUnits.length === 0}
-                className="replace-btn"
+                className="btn btn-success replace-btn"
               >
                 Replace in {displayUnits.length} match{displayUnits.length !== 1 ? 'es' : ''}
               </button>
@@ -4227,7 +4227,7 @@ function App({ onFileLoaded, externalFilePath }: AppProps = {}) {
                   onKeyPress={handleJumpKeyPress}
                   className="jump-input"
                 />
-                <button onClick={handleJumpToSegment} className="jump-btn" disabled={!jumpToSegment}>
+                <button onClick={handleJumpToSegment} className="btn btn-primary jump-btn" disabled={!jumpToSegment}>
                   Go
                 </button>
               </div>
@@ -4411,7 +4411,7 @@ function App({ onFileLoaded, externalFilePath }: AppProps = {}) {
                     {selectedUnit.tms_metadata && (
                       <button
                         onClick={() => openInTMS(selectedUnit)}
-                        className="editor-tms-btn"
+                        className="btn btn-sm btn-secondary editor-tms-btn"
                         title={`Open in ${selectedUnit.tms_metadata.tms_type || 'TMS'}`}
                       >
                         🔗 Open in {selectedUnit.tms_metadata.tms_type === 'lingotek' ? 'Lingotek' : selectedUnit.tms_metadata.tms_type === 'phrase' ? 'Phrase' : 'TMS'}
@@ -4423,14 +4423,14 @@ function App({ onFileLoaded, externalFilePath }: AppProps = {}) {
                           handleCellEdit(unitId, currentValue);
                           clearSelection();
                         }}
-                        className="editor-save-btn"
+                        className="btn btn-sm btn-success editor-save-btn"
                       >
                         Save (⌘+Enter)
                       </button>
                     )}
                     <button
                       onClick={() => clearSelection()}
-                      className="editor-cancel-btn"
+                      className="btn btn-sm btn-secondary editor-cancel-btn"
                     >
                       Close (Esc)
                     </button>
@@ -4587,7 +4587,7 @@ function App({ onFileLoaded, externalFilePath }: AppProps = {}) {
                                   </span>
                                   {canAutoFix ? (
                                     <button
-                                      className="icu-fix-btn"
+                                      className="btn btn-sm btn-primary icu-fix-btn"
                                       onClick={() => applyICUFix(unitId, error)}
                                       title="Automatically fix this error"
                                     >
